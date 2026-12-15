@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import pytest
-
 from src.simulation.opponents import (
     AlternatingOpponent,
     BiasedOpponent,
@@ -58,13 +56,51 @@ def test_alternating_opponent_pattern() -> None:
     assert [s.opp_move for s in res.steps] == expected
 
 
-def test_reactive_opponent_tracks_ai_prev_move() -> None:
+def test_reactive_opponent_tracks_ai_prev_move_within_innings() -> None:
     opp = ReactiveOpponent(offset=1, react_prob=1.0, seed=19)
-    res = simulate_sequence(opp, num_steps=50, seed=19)
+    res = simulate_sequence(opp, num_steps=50, seed=19, max_wickets=10)
     for idx in range(1, len(res.steps)):
-        prev_ai = res.steps[idx - 1].my_move
-        expected = (prev_ai % 10) + 1
-        assert res.steps[idx].opp_move == expected
+        prev_step = res.steps[idx - 1]
+        curr_step = res.steps[idx]
+        if prev_step.context["innings"] == curr_step.context["innings"]:
+            expected = (prev_step.my_move % 10) + 1
+            assert curr_step.opp_move == expected
+
+
+def test_reactive_opponent_does_not_leak_across_innings() -> None:
+    opp = ReactiveOpponent(offset=1, react_prob=1.0, seed=21)
+    first_ball_moves = set()
+    for s in range(100, 140):
+        opp.reset(seed=s)
+        opp.observe_outcome(opp_move=3, my_move=5, context={"innings": 1})
+        first_ball_moves.add(opp.act(context={"innings": 2}, my_prev_move=None))
+    assert len(first_ball_moves) > 1
+
+
+def test_simulate_sequence_innings_transition_resets_reactive_history() -> None:
+    """
+    End-to-end simulator check: when max_wickets=1 and AI always plays 4,
+    the ball right after a wicket (start of Innings 2) must NOT deterministically
+    react to Innings 1's final AI move (which would always be 5).
+    """
+    post_wicket_moves = set()
+    for seed in range(200, 260):
+        opp = ReactiveOpponent(offset=1, react_prob=1.0, seed=seed)
+        res = simulate_sequence(
+            opponent=opp,
+            num_steps=30,
+            seed=seed,
+            ai_policy=lambda role, probs, ctx: 4,
+            max_wickets=1,
+        )
+        for idx in range(1, len(res.steps)):
+            prev_s = res.steps[idx - 1]
+            curr_s = res.steps[idx]
+            if prev_s.is_wicket and curr_s.context["innings"] != prev_s.context["innings"]:
+                post_wicket_moves.add(curr_s.opp_move)
+                break
+
+    assert len(post_wicket_moves) > 1
 
 
 def test_switching_opponent_changepoint_metadata() -> None:

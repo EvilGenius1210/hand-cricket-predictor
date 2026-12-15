@@ -303,6 +303,11 @@ class PlayerProfile:
         return [x / s for x in mix]
 
     def _assess(self) -> Tuple[str, dict]:
+        """
+        Heuristic pattern-strength diagnostic based on exponentially decayed log-loss edge.
+        Note: z_vs_uniform uses ESS to adjust for decay weighting rather than formal
+        autocorrelation correction, and reflects the full expert mixture's history.
+        """
         cfg, n = self.cfg, len(self.records)
         edge = self.edge_u.mean() if n else 0.0
         z = self.edge_u.z() if n else 0.0
@@ -330,7 +335,6 @@ class PlayerProfile:
         ctx = self.derive_ctx(context)
         preds = self._all_predictions(ctx)
 
-        # Filter active prediction models based on selected difficulty
         if diff == "easy":
             active = ["uniform"]
         elif diff == "medium":
@@ -343,7 +347,16 @@ class PlayerProfile:
         mix = self._mix(preds, active_models=active)
         n = len(self.records)
         status, ev = self._assess()
-        leading = max(self.weights, key=self.weights.get)
+
+        sub_w = {name: self.weights[name] for name in active if name in self.weights}
+        w_sum = sum(sub_w.values())
+        active_weights = (
+            {name: w / w_sum for name, w in sub_w.items()}
+            if w_sum > 0
+            else {name: 1.0 / len(active) for name in active}
+        )
+
+        leading = max(active_weights, key=active_weights.get)
         support = self.models[self.names.index(leading)].support(ctx)
         mx = max(mix)
         top = [self.legal[i] for i in range(self.K) if mix[i] >= mx - 1e-9]
@@ -363,7 +376,7 @@ class PlayerProfile:
             lim.append("Recent behavior deviates from long-term baseline (strategy shift detected).")
 
         pattern = PATTERN_FAMILY[leading] if edge_ok else ("none_detected" if n >= self.cfg.min_obs else "unknown")
-        top_w = sorted(self.weights.items(), key=lambda kv: -kv[1])[:4]
+        top_w = sorted(active_weights.items(), key=lambda kv: -kv[1])[:4]
 
         probs_dict = {str(self.legal[i]): round(mix[i], 4) for i in range(self.K)}
         diff_val = round(1.0 - sum(probs_dict.values()), 4)

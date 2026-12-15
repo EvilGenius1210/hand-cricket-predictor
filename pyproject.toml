@@ -1,0 +1,9 @@
+[project]
+name = "hand-cricket-agent"
+version = "0.1.0"
+description = "Adaptive Hand-Cricket Opponent Modelling Agent"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
