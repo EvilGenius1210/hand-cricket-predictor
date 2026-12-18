@@ -1,0 +1,17 @@
+heldout_opponent,predictor,selected_gru_config,selected_6family_val_loss,log_loss_mean,brier_mean,accuracy_mean
+switching,existing_ensemble,n/a,n/a,1.026874,0.403308,0.727333
+switching,freq,n/a,n/a,1.53582,0.705673,0.36025
+switching,gru_frozen,ctx_s24_h64_l2,1.585051,2.216886,0.89485,0.046333
+switching,gru_online,ctx_s24_h64_l2,1.585051,1.481218,0.697519,0.396333
+switching,markov1,n/a,n/a,1.049662,0.39102,0.727444
+switching,markov2,n/a,n/a,1.102442,0.378411,0.738944
+switching,recency,n/a,n/a,1.426703,0.670336,0.314
+switching,uniform,n/a,n/a,2.302585,0.9,0.1
+switching_late,existing_ensemble,n/a,n/a,1.291961,0.534618,0.591
+switching_late,freq,n/a,n/a,1.824758,0.808098,0.204028
+switching_late,gru_frozen,ctx_s24_h64_l2,1.585051,2.18884,0.869058,0.194667
+switching_late,gru_online,ctx_s24_h64_l2,1.585051,1.636423,0.722409,0.431667
+switching_late,markov1,n/a,n/a,1.462271,0.564626,0.572583
+switching_late,markov2,n/a,n/a,1.556073,0.565327,0.571917
+switching_late,recency,n/a,n/a,1.518934,0.695363,0.338667
+switching_late,uniform,n/a,n/a,2.302585,0.9,0.1

@@ -1,0 +1,6 @@
+config_name,seq_len,embed_dim,hidden_dim,num_layers,use_context,lr,dropout,params,best_epoch,best_val_loss,train_seconds
+ctx_s8_h32_l1,8,16,32,1,True,0.003,0.1,7548,11,1.562968,37.365
+ctx_s16_h32_l1,16,16,32,1,True,0.003,0.1,7548,11,1.523222,54.065
+ctx_s16_h64_l1,16,24,64,1,True,0.002,0.15,24076,6,1.515607,45.002
+ctx_s24_h64_l2,24,24,64,2,True,0.002,0.2,49036,4,1.49548,87.275
+noctx_s16_h32_l1,16,16,32,1,False,0.003,0.1,7018,12,1.515466,60.466
