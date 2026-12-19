@@ -1,0 +1,9 @@
+predictor,base_family,calibrated,fitted_temperature,log_loss_mean,brier_mean,accuracy_mean,top_label_ece,classwise_ece
+existing_ensemble,existing_ensemble,False,1.000000,1.447351,0.578006,0.530375,0.041550,0.012761
+existing_ensemble_cal,existing_ensemble,True,0.927522,1.444358,0.575022,0.530375,0.024740,0.008873
+gru_frozen,gru_frozen,False,1.000000,1.344059,0.536526,0.566708,0.031169,0.009691
+gru_frozen_cal,gru_frozen,True,1.051437,1.343030,0.536795,0.566708,0.025061,0.010500
+gru_online,gru_online,False,1.000000,1.425677,0.547642,0.568750,0.095355,0.019958
+gru_online_cal,gru_online,True,1.435316,1.351395,0.541142,0.568750,0.038073,0.010658
+adaptive_ensemble,adaptive_ensemble,False,1.000000,1.353119,0.538956,0.565208,0.025853,0.008295
+adaptive_ensemble_cal,adaptive_ensemble,True,0.999302,1.353112,0.538941,0.565208,0.025440,0.008284

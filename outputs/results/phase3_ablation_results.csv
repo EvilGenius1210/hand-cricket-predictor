@@ -1,0 +1,7 @@
+config_id,description,overall_log_loss_mean,overall_log_loss_std,switching_log_loss_mean,brier_mean,accuracy_mean,top_label_ece,classwise_ece
+A_stat_only_baseline,A: Stat-Only Baseline (Existing Ensemble),1.447351,0.541248,1.159417,0.578006,0.530375,0.041550,0.012761
+B_gru_frozen_uncal,B: Frozen GRU (Uncalibrated),1.344059,0.605432,0.928298,0.536526,0.566708,0.031169,0.009691
+C_gru_frozen_calibrated,C: Frozen GRU + Temp Scaling,1.343030,0.605741,0.926412,0.536795,0.566708,0.025061,0.010500
+D_adaptive_ensemble_uncal,D: Adaptive Ensemble (Uncalibrated),1.353119,0.584820,0.958930,0.538956,0.565208,0.025853,0.008295
+E_adaptive_ensemble_cal,E: Adaptive Ensemble + Temp Scaling,1.353112,0.584835,0.958916,0.538941,0.565208,0.025440,0.008284
+F_full_phase3_pipeline,F: Full Phase 3 (Adaptive + Cal + PH),1.362967,0.579066,0.978355,0.543275,0.565417,0.031809,0.009076

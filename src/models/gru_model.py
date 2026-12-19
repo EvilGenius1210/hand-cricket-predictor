@@ -14,6 +14,7 @@ from hand_cricket_engine import Config
 from src.models.statistical import BasePredictor
 from src.simulation.simulator import SimulationResult, StepRecord
 
+torch.set_num_threads(1)
 
 CONTEXT_DIM = 5
 
@@ -477,17 +478,18 @@ class GRUPredictor(BasePredictor):
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         hist = list(self._buffer)
         pad_len = self.seq_len - len(hist)
-        zero_ctx = [0.0] * CONTEXT_DIM
 
-        opp_tokens = [0] * pad_len + [item[0] for item in hist]
-        my_tokens = [0] * pad_len + [item[1] for item in hist]
-        ctx_vecs = [zero_ctx[:] for _ in range(pad_len)] + [item[2] for item in hist]
-        curr_ctx_vec = encode_context(current_context)
+        opp_t = torch.zeros((1, self.seq_len), dtype=torch.long, device=self.dev)
+        my_t = torch.zeros((1, self.seq_len), dtype=torch.long, device=self.dev)
+        ctx_t = torch.zeros((1, self.seq_len, CONTEXT_DIM), dtype=torch.float32, device=self.dev)
 
-        opp_t = torch.tensor([opp_tokens], dtype=torch.long, device=self.dev)
-        my_t = torch.tensor([my_tokens], dtype=torch.long, device=self.dev)
-        ctx_t = torch.tensor([ctx_vecs], dtype=torch.float32, device=self.dev)
-        curr_ctx_t = torch.tensor([curr_ctx_vec], dtype=torch.float32, device=self.dev)
+        for idx, (opp_tok, my_tok, ctx_vec) in enumerate(hist):
+            pos = pad_len + idx
+            opp_t[0, pos] = opp_tok
+            my_t[0, pos] = my_tok
+            ctx_t[0, pos] = torch.tensor(ctx_vec, dtype=torch.float32, device=self.dev)
+
+        curr_ctx_t = torch.tensor([encode_context(current_context)], dtype=torch.float32, device=self.dev)
         return opp_t, my_t, ctx_t, curr_ctx_t
 
     def predict_logits(self, context: Optional[Dict[str, Any]] = None) -> List[float]:
