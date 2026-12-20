@@ -176,7 +176,12 @@ def run_ablation_and_changepoint_experiments(
             display_name="adaptive_ph_base",
         ),
         scaler=ens_scaler,
-        detector=PageHinkleyDetector(delta=0.05, threshold=3.5, min_instances=15),
+        detector=PageHinkleyDetector(
+            delta=0.25,
+            threshold=12.0,
+            min_instances=20,
+            loss_cap=3.0,
+        ),
         loss_discount=0.25,
         lr_multiplier=2.0,
         boost_steps=10,
@@ -225,7 +230,6 @@ def run_ablation_and_changepoint_experiments(
         for res in (res_a, res_b, res_c, res_d, res_e, res_f):
             ablation_results[res.predictor_name].append(res)
 
-        # Record change-point adaptation and false-alarm diagnostics across all 8 opponents
         res_fixed = copy.copy(eval_map["fixed_weight_ensemble"])
         res_fixed.opponent_name = opp_name
 
@@ -292,7 +296,6 @@ def export_csvs_and_plots(
     os.makedirs(RESULTS_DIR, exist_ok=True)
     os.makedirs(PLOTS_DIR, exist_ok=True)
 
-    # 1. Change-point adaptation CSV across all opponents present in cp_records
     all_opps = sorted({str(r["opponent"]) for r in cp_records})
     ordered_opps = [o for o in ("switching", "switching_late") if o in all_opps] + [
         o for o in all_opps if o not in ("switching", "switching_late")
@@ -337,7 +340,6 @@ def export_csvs_and_plots(
                     f"{mean_fa:.2f}",
                 ])
 
-    # 2. Final 6-configuration Ablation CSV
     ablation_order = [
         ("A_stat_only_baseline", "A: Stat-Only Baseline (Existing Ensemble)"),
         ("B_gru_frozen_uncal", "B: Frozen GRU (Uncalibrated)"),
@@ -381,7 +383,6 @@ def export_csvs_and_plots(
                 f"{cw_ece:.6f}",
             ])
 
-    # 3. Switching adaptation plot
     fig, axes = plt.subplots(1, 2, figsize=(14, 5), sharey=True)
     for ax, (opp_key, switch_t, title) in zip(
         axes,
@@ -393,7 +394,7 @@ def export_csvs_and_plots(
         for var_key, label, color in [
             ("fixed_weight_ensemble", "Fixed-Weight Ensemble", "#718096"),
             ("adaptive_no_detection", "Adaptive Ensemble (No PH)", "#2b6cb0"),
-            ("adaptive_with_ph", "Adaptive Ensemble + Page-Hinkley", "#2f855a"),
+            ("adaptive_with_ph", "Adaptive Ensemble + Page-Hinkley (Tuned)", "#2f855a"),
         ]:
             curve = mean_curves[opp_key].get(var_key, [])
             if curve:
@@ -408,7 +409,6 @@ def export_csvs_and_plots(
     fig.savefig(os.path.join(PLOTS_DIR, "phase3_switching_adaptation.png"), dpi=150)
     plt.close(fig)
 
-    # 4. Final 6-configuration Ablation Comparison plot
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
     short_labels = ["A: Stat", "B: GRU", "C: GRU+Cal", "D: Adapt", "E: Adapt+Cal", "F: Full P3"]
     x_pos = list(range(len(ablation_order)))

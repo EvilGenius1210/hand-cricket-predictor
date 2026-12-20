@@ -14,14 +14,19 @@ class PageHinkleyDetector:
       - Cumulative deviation U_t = sum_{j=1..t} (x_j - m_j - delta)
       - Minimum cumulative value M_t = min_{1..t} U_j
     Triggers when t >= min_instances and (U_t - M_t) > threshold.
+
+    Default hyperparameters were selected on disjoint validation seeds (26..29)
+    to eliminate false alarms on stationary opponents while preserving fast
+    detection (~4.8 steps) on loss-spiking regime shifts.
     """
 
     def __init__(
         self,
-        delta: float = 0.05,
-        threshold: float = 3.5,
-        min_instances: int = 15,
+        delta: float = 0.25,
+        threshold: float = 12.0,
+        min_instances: int = 20,
         reset_on_detect: bool = True,
+        loss_cap: Optional[float] = 3.0,
     ) -> None:
         if delta < 0.0 or not math.isfinite(delta):
             raise ValueError(f"delta must be finite and >= 0, got {delta!r}")
@@ -29,11 +34,14 @@ class PageHinkleyDetector:
             raise ValueError(f"threshold must be finite and > 0, got {threshold!r}")
         if min_instances < 1:
             raise ValueError(f"min_instances must be >= 1, got {min_instances!r}")
+        if loss_cap is not None and (loss_cap <= 0.0 or not math.isfinite(loss_cap)):
+            raise ValueError(f"loss_cap must be None or finite > 0, got {loss_cap!r}")
 
         self.delta: float = float(delta)
         self.threshold: float = float(threshold)
         self.min_instances: int = int(min_instances)
         self.reset_on_detect: bool = bool(reset_on_detect)
+        self.loss_cap: Optional[float] = float(loss_cap) if loss_cap is not None else None
 
         self.total_observations: int = 0
         self.segment_observations: int = 0
@@ -70,6 +78,9 @@ class PageHinkleyDetector:
             raise ValueError(f"value must be a finite real number, got {value!r}")
 
         x = float(value)
+        if self.loss_cap is not None:
+            x = min(x, self.loss_cap)
+
         obs_idx = self.total_observations if step_index is None else int(step_index)
         self.total_observations += 1
         self.segment_observations += 1

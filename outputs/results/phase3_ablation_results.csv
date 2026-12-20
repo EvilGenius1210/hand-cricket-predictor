@@ -4,4 +4,4 @@ B_gru_frozen_uncal,B: Frozen GRU (Uncalibrated),1.344059,0.605432,0.928298,0.536
 C_gru_frozen_calibrated,C: Frozen GRU + Temp Scaling,1.343030,0.605741,0.926412,0.536795,0.566708,0.025061,0.010500
 D_adaptive_ensemble_uncal,D: Adaptive Ensemble (Uncalibrated),1.353119,0.584820,0.958930,0.538956,0.565208,0.025853,0.008295
 E_adaptive_ensemble_cal,E: Adaptive Ensemble + Temp Scaling,1.353112,0.584835,0.958916,0.538941,0.565208,0.025440,0.008284
-F_full_phase3_pipeline,F: Full Phase 3 (Adaptive + Cal + PH),1.362967,0.579066,0.978355,0.543275,0.565417,0.031809,0.009076
+F_full_phase3_pipeline,F: Full Phase 3 (Adaptive + Cal + PH),1.353451,0.584706,0.960249,0.539053,0.565583,0.024853,0.008196

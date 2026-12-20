@@ -1,46 +1,41 @@
-# Hand Cricket Opponent Modelling Agent
+# Hand-Cricket Opponent Modelling Agent
 
-### Learning, predicting and adapting to an opponent's behaviour through machine learning.
+### An adaptive machine learning agent that learns how an opponent plays and predicts their next move.
 
-An adaptive opponent-modelling system for Hand Cricket that combines statistical learning, sequential neural networks and probability-based evaluation to predict an opponent's next move.
+**Machine Learning · Statistical Modelling · GRU Networks · Sequential Prediction · Probability Calibration · Adaptive Learning · Game AI**
 
-**Statistical Learning · GRU Networks · Sequential Prediction · Game AI**
-
-[View Repository](https://github.com/EvilGenius12/hand-cricket-agent)
+[**Official Repository — EvilGenius1210/hand-cricket-predictor**](https://github.com/EvilGenius1210/hand-cricket-predictor)
 
 ---
 
-## Overview
+## 1. Project Overview
 
 What if an AI could learn how you play Hand Cricket?
 
-Not just identify your favourite number, but recognise patterns in your decisions, understand how you react to its moves, and detect when you change your strategy?
+Not just identify your favourite number, but recognise patterns in your decisions, understand how you react to the opponent's previous move, and detect when you change your strategy?
 
 This project explores that problem by building a machine learning agent that learns from an opponent's gameplay history and predicts the probability of their next move.
 
-Rather than relying on a single prediction algorithm, the system investigates multiple approaches:
+The system progresses through three major development phases:
 
-- Statistical models that learn from move frequencies and historical patterns.
-- Markov models that capture sequential dependencies.
-- Recurrent neural networks that learn more complex temporal patterns.
-- Adaptive approaches designed to handle changing opponent behaviour.
+- **Phase 1 — Statistical Opponent Modelling:** Establishing interpretable statistical baselines and a reproducible simulation environment.
+- **Phase 2 — Neural Sequence Modelling:** Introducing GRU-based prediction to learn temporal patterns and evaluating generalisation to unseen opponent behaviours.
+- **Phase 3 — Calibration and Adaptive Learning:** Improving probability reliability, combining multiple predictors dynamically and investigating behavioural changes through change-point detection.
 
-The central focus is **opponent modelling**, not simply building a playable Hand Cricket game.
-
-The project evaluates how different models learn, adapt and generalise across controlled opponent behaviours.
+The central focus is **opponent modelling**, rather than simply building a playable Hand Cricket game.
 
 ---
 
-## 1. The Problem
+## 2. The Problem
 
-Hand Cricket is a two-player game in which both players simultaneously choose a number from 1 to 10.
+### Hand Cricket
+
+In Hand Cricket, both players simultaneously choose a number from 1 to 10.
 
 - If both players choose the same number, the batter is dismissed.
 - Otherwise, the batter scores the number they selected.
 
-Although the rules are simple, an opponent's behaviour can be surprisingly complex.
-
-A player might:
+An opponent's behaviour can be surprisingly complex. A player might:
 
 - Repeatedly choose a preferred number.
 - Alternate between two numbers.
@@ -68,8 +63,7 @@ where:
 The output is a ten-class probability distribution:
 
 $$
-\hat{\mathbf p}_{t+1}
-=
+\mathbf{p}_{t+1}=
 [p_1,p_2,\ldots,p_{10}]
 $$
 
@@ -81,74 +75,80 @@ $$
 
 The model does not simply return a guessed number. It estimates how likely each possible move is.
 
-This is important because an opponent may be uncertain, inconsistent or unpredictable.
+### Prediction vs Decision-Making
 
-### Prediction Is Not Decision-Making
-
-The project treats these as separate problems:
+The project separates prediction from strategy.
 
 | Component | Responsibility |
 |---|---|
 | Opponent Model | Learns patterns from the opponent's behaviour. |
 | Predictor | Estimates probabilities for the next move. |
-| Strategy Engine | Uses those probabilities to select an action. |
+| Strategy Engine | Uses predictions to select an action. |
 | Evaluation System | Measures predictive performance and adaptation. |
 
-This separation allows different prediction models to be compared without changing the game strategy.
+This separation allows different prediction algorithms to be compared without changing the game strategy.
 
 ---
 
-## 2. System Architecture
+## 3. System Architecture
 
 The overall system follows an observe–predict–act–update cycle.
 
 ```text
-                  HAND CRICKET GAME
-                         |
-                         v
-                 OBSERVED GAMEPLAY
-                         |
-                         v
-                 OPPONENT HISTORY
-                         |
-                         v
-               OPPONENT MODELLING
-                         |
-          +--------------+--------------+
-          |              |              |
-          v              v              v
-      Statistical     Markov          Neural
-       Models         Models          Models
-          |              |              |
-          +--------------+--------------+
-                         |
-                         v
-               PROBABILITY DISTRIBUTION
-                    OVER MOVES 1–10
-                         |
-                         v
+                 HAND CRICKET GAME
+                        |
+                        v
+                OBSERVED GAMEPLAY
+                        |
+                        v
+                OPPONENT HISTORY
+                        |
+                        v
+              OPPONENT MODELLING
+                        |
+         +--------------+--------------+
+         |              |              |
+         v              v              v
+     Statistical      Markov         Neural
+      Models          Models         Models
+         |              |              |
+         +--------------+--------------+
+                        |
+                        v
+               ADAPTIVE ENSEMBLE
+                        |
+                        v
+              PROBABILITY CALIBRATION
+                        |
+                        v
+              PROBABILITY DISTRIBUTION
+                  OVER MOVES 1–10
+                        |
+                        v
                   STRATEGY ENGINE
-                         |
-                         v
+                        |
+                        v
                   SELECTED ACTION
-                         |
-                         v
-                  NEXT OBSERVATION
-                         |
-                         +----> MODEL UPDATE
+                        |
+                        v
+                 NEXT OBSERVATION
+                        |
+                        +----> MODEL UPDATE
 ```
 
 The prediction system uses a common probability-output interface. This makes it possible to benchmark different algorithms under the same simulation and evaluation conditions.
 
 ---
 
-## 3. Machine Learning Approaches
+# 4. Phase 1 — Statistical Opponent Modelling
 
-The project is developed incrementally, beginning with interpretable statistical baselines and progressing towards neural sequence modelling.
+The first phase establishes the statistical foundation of the project.
 
-### Phase 1 — Statistical Opponent Modelling
+It introduces the simulation environment, synthetic opponent archetypes, statistical prediction models and a prequential evaluation framework.
 
-The first phase establishes a benchmark using six prediction approaches.
+### 4.1 Statistical Prediction Models
+
+Six prediction approaches are evaluated.
 
 | Model | Learning Approach |
 |---|---|
@@ -156,68 +156,69 @@ The first phase establishes a benchmark using six prediction approaches.
 | Frequency | Estimates probabilities from observed move frequencies. |
 | Recency | Gives more importance to recent observations using exponential decay. |
 | Markov-1 | Conditions predictions on the opponent's previous move. |
-| Markov-2 | Conditions predictions on the previous two opponent moves. |
+| Markov-2 | Conditions on the previous two opponent moves. |
 | Existing Ensemble | Combines multiple components of the original prediction engine. |
 
 These models capture different types of behaviour.
 
 For example, a frequency model can identify a preferred number, whereas a Markov model can learn that a particular move tends to follow another move.
 
-The ensemble provides a statistical baseline against which more complex approaches can be evaluated.
+### 4.2 Statistical Modelling Concepts
 
-### Phase 2 — GRU-Based Sequence Modelling
+**Frequency modelling**
 
-The second phase introduces a neural sequence model based on the **Gated Recurrent Unit (GRU)** architecture.
+The frequency model estimates the probability of a move from the opponent's historical move counts.
 
-A GRU is a type of recurrent neural network designed to learn dependencies in sequential data.
+A smoothed estimate can be expressed as:
 
-Unlike basic frequency models, it can learn patterns from sequences of previous moves and associated game context.
+$$
+P(X=k)=
+\frac{N_k+\alpha}
+{N+\alpha K}
+$$
 
-The implemented architecture includes:
+where:
 
-- Categorical embeddings for move representations.
-- A GRU network for processing sequential information.
-- Game-context features.
-- A fully connected output layer producing ten logits.
-- Softmax to convert the logits into a probability distribution.
+- $N_k$ is the number of times move $k$ was observed.
+- $N$ is the total number of observations.
+- $K=10$ is the number of legal moves.
+- $\alpha$ is the smoothing parameter.
 
-The network is trained using multiclass cross-entropy loss.
+Smoothing prevents a move that has not yet appeared from receiving an absolute probability of zero.
 
-#### Frozen and Online Variants
+**Recency modelling**
 
-Two GRU variants are evaluated.
+Older observations are gradually discounted so that recent behaviour has greater influence.
 
-**Frozen GRU**
+An exponential decay factor can be written as:
 
-The trained model's parameters remain fixed throughout the test sequence. It can use newly observed information as input, but does not perform gradient-based parameter updates during evaluation.
+$$
+g=0.5^{1/h}
+$$
 
-**Online GRU**
+where $h$ is the half-life.
 
-The model updates its parameters as new observations become available.
+**Markov modelling**
 
-Comparing these variants investigates whether online neural learning improves prediction or introduces instability.
+Markov models capture sequential dependencies.
 
-### Future Modelling Extensions
+A first-order model estimates:
 
-| Approach | Intended Purpose |
-|---|---|
-| Probability Calibration | Improve the reliability of predicted probabilities. |
-| Adaptive Ensemble | Dynamically combine multiple predictors. |
-| Hidden Markov Models | Model hidden behavioural regimes. |
-| Bayesian Online Changepoint Detection | Detect changes in opponent behaviour. |
-| Explainable Opponent Profiles | Make learned behavioural patterns interpretable. |
+$$
+P(X_t\mid X_{t-1})
+$$
 
-These are planned extensions, not claims about completed functionality.
+A second-order model estimates:
 
----
+$$
+P(X_t\mid X_{t-1},X_{t-2})
+$$
 
-## 4. Experimental Environment
+These models are particularly useful when an opponent follows predictable sequences.
 
-The project uses controlled synthetic opponents to evaluate different prediction approaches.
+### 4.3 Synthetic Opponent Environment
 
-### Opponent Archetypes
-
-Eight opponent families are currently implemented.
+Eight opponent configurations are implemented.
 
 | Opponent | Behaviour |
 |---|---|
@@ -230,48 +231,581 @@ Eight opponent families are currently implemented.
 | Switching Late | Changes behaviour later in a sequence. |
 | Mixed | Combines multiple behavioural patterns. |
 
-Each archetype tests a different aspect of opponent modelling.
+Each opponent tests a different aspect of opponent modelling.
 
-For example:
+- Frequency models should help against opponents with preferred numbers.
+- Markov models should help against predictable sequences.
+- Reactive opponents test whether the model captures dependencies on the agent's actions.
+- Switching opponents test how well the system handles changing behaviour.
+- Random opponents test whether the system can avoid inventing patterns where none exist.
 
-- Frequency models should be useful when an opponent consistently favours certain numbers.
-- Markov models should benefit from predictable sequential patterns.
-- Reactive opponents test whether the system captures dependencies on the agent's actions.
-- Switching opponents test how well the model handles non-stationary behaviour.
-- Random opponents test whether the model can avoid inventing patterns where none exist.
+### 4.4 Simulation and Reproducibility
 
-### Reproducible Simulation
+The simulation environment supports both continuous sequences and complete Hand Cricket matches.
 
-Random seeds are used to make experiments reproducible.
+The sequence simulator provides controlled trajectories for statistical and neural experiments.
 
-**Phase 1 benchmark**
+The match simulator supports game-context information such as:
+
+- Innings.
+- Batting or bowling role.
+- Current score.
+- Target.
+- Wickets remaining.
+- Previous AI move.
+
+Random seeds make experiments reproducible.
+
+**Phase 1 benchmark configuration**
 
 | Parameter | Value |
 |---|---:|
-| Opponent families | 8 |
-| Seeds | 10 (42–51) |
-| Observations per seed and opponent | 300 |
-| Total observations | 24,000 |
+| Opponent configurations | 8 |
+| Independent seeds | 10 |
+| Seed range | 42–51 |
+| Observations per opponent and seed | 300 |
 | Predictors | 6 |
+| Total simulated observations | 24,000 |
 
-**Phase 2 benchmark**
+### 4.5 Phase 1 Results
 
-| Parameter | Value |
-|---|---:|
-| Opponent families | 8 |
-| Training seeds | 10–25 |
-| Test seeds | 52–61 |
-| Observations per test sequence | 300 |
+The following table reports the equally weighted mean across the eight opponent configurations.
 
-Training and test seeds are disjoint in the primary Phase 2 experiment.
+| Predictor | Log Loss ↓ | Multiclass Brier ↓ | Accuracy ↑ |
+|---|---:|---:|---:|
+| **Existing Ensemble** | **1.4560** | **0.5814** | **52.79%** |
+| Markov-1 | 1.7195 | 0.6480 | 45.16% |
+| Recency | 1.7547 | 0.7390 | 30.18% |
+| Frequency | 1.7770 | 0.7474 | 29.84% |
+| Markov-2 | 1.8398 | 0.6649 | 45.25% |
+| Uniform | 2.3026 | 0.9000 | 10.00% |
+
+Lower log loss and Brier scores are better. Higher accuracy is better.
+
+**Key findings**
+
+1. The existing ensemble achieves the strongest aggregate performance.
+2. Individual models behave differently across opponent types.
+3. Markov-1 performs particularly well against alternating opponents.
+4. Random behaviour remains difficult to predict.
+5. Model performance depends heavily on the opponent's behavioural pattern.
+
+These findings motivate the use of more expressive sequence models and adaptive combinations of predictors.
+
+### 4.6 Phase 1 Visualisations
+
+All figures are stored in `outputs/plots/`.
+
+**Log Loss Comparison**
+
+![Phase 1 Log Loss](outputs/plots/phase1_log_loss_comparison.png)
+
+**Brier Score Comparison**
+
+![Phase 1 Brier Score](outputs/plots/phase1_brier_comparison.png)
+
+**Performance by Opponent**
+
+![Phase 1 Opponent Performance](outputs/plots/phase1_performance_by_opponent.png)
+
+**Learning Curves**
+
+![Phase 1 Learning Curves](outputs/plots/phase1_learning_curves.png)
+
+**Reliability Diagram**
+
+![Phase 1 Reliability Diagram](outputs/plots/phase1_reliability_diagram.png)
 
 ---
 
-## 5. Evaluation Methodology
+# 5. Phase 2 — GRU-Based Sequence Modelling
+
+Phase 2 introduces neural sequence modelling to learn temporal patterns that may not be captured by simple statistical models.
+
+The chosen architecture is a **Gated Recurrent Unit (GRU)**.
+
+### 5.1 Why GRUs?
+
+A frequency model learns how often a move occurs.
+
+A Markov model learns dependencies on a fixed number of previous moves.
+
+A GRU can learn more complex temporal dependencies from a sequence of observations.
+
+GRUs are recurrent neural networks designed to retain useful information from previous time steps.
+
+They use two main gates:
+
+- **Update gate:** Controls how much previous information should be retained.
+- **Reset gate:** Controls how much previous information should be ignored when calculating new candidate information.
+
+The GRU hidden state is updated using:
+
+$$
+z_t=\sigma(W_zx_t+U_zh_{t-1}+b_z)
+$$
+
+$$
+r_t=\sigma(W_rx_t+U_rh_{t-1}+b_r)
+$$
+
+$$
+\tilde h_t=
+\tanh(W_hx_t+U_h(r_t\odot h_{t-1})+b_h)
+$$
+
+$$
+h_t=(1-z_t)\odot h_{t-1}
++z_t\odot\tilde h_t
+$$
+
+where:
+
+- $x_t$ is the input at time $t$.
+- $h_t$ is the hidden state.
+- $z_t$ is the update gate.
+- $r_t$ is the reset gate.
+- $\tilde h_t$ is the candidate hidden state.
+- $\sigma$ is the sigmoid activation function.
+
+The final hidden representation is passed through an output layer to produce ten logits.
+
+Softmax converts those logits into probabilities:
+
+$$
+P(X=k)=
+\frac{e^{z_k}}
+{\sum_{j=1}^{10}e^{z_j}}
+$$
+
+The network is trained using multiclass cross-entropy loss.
+
+### 5.2 Implemented GRU Architecture
+
+The implementation includes:
+
+- Categorical embeddings for move representations.
+- A GRU network for processing sequential information.
+- Game-context features.
+- A fully connected output layer.
+- Ten output logits.
+- Softmax probability conversion.
+- Training, validation and checkpointing.
+- Early stopping based on validation loss.
+
+The model uses a sequence of previous moves and relevant context to predict the next opponent move.
+
+### 5.3 Frozen and Online GRU Variants
+
+Two variants are evaluated.
+
+**Frozen GRU**
+
+The trained model's parameters remain fixed during test evaluation.
+
+It can use newly observed moves as input, but does not perform gradient-based parameter updates during the test sequence.
+
+**Online GRU**
+
+The model updates its parameters as new observations become available.
+
+This investigates whether online neural learning improves adaptation or introduces instability.
+
+### 5.4 Training and Validation
+
+The primary experiment uses:
+
+| Dataset | Seeds |
+|---|---|
+| Training | 10–25 |
+| Testing | 52–61 |
+| Observations per trajectory | 300 |
+| Opponent families | 8 |
+
+The GRU experiments use chronological splits to preserve temporal ordering.
+
+The training and validation portions are used for model fitting, early stopping and hyperparameter selection.
+
+The held-out test seeds are reserved for final evaluation.
+
+### 5.5 Hyperparameter Search
+
+Five configurations are evaluated.
+
+| Configuration | Sequence Length | Embedding Dim. | Hidden Dim. | GRU Layers | Context |
+|---|---:|---:|---:|---:|---|
+| ctx_s8_h32_l1 | 8 | 16 | 32 | 1 | Yes |
+| ctx_s16_h32_l1 | 16 | 16 | 32 | 1 | Yes |
+| ctx_s16_h64_l1 | 16 | 24 | 64 | 1 | Yes |
+| ctx_s24_h64_l2 | 24 | 24 | 64 | 2 | Yes |
+| noctx_s16_h32_l1 | 16 | 16 | 32 | 1 | No |
+
+The selected primary configuration is:
+
+**ctx_s24_h64_l2**
+
+| Parameter | Value |
+|---|---:|
+| Sequence length | 24 |
+| Embedding dimension | 24 |
+| Hidden dimension | 64 |
+| GRU layers | 2 |
+| Dropout | 0.20 |
+| Learning rate | 0.002 |
+| Parameters | 49,036 |
+| Best epoch | 4 |
+| Best validation loss | 1.495480 |
+
+The selected configuration is based on validation performance, not test performance.
+
+### 5.6 Primary Phase 2 Results
+
+The following table compares the mean log loss of the frozen GRU against the existing statistical ensemble.
+
+| Opponent | Existing Ensemble | Frozen GRU | Better Model |
+|---|---:|---:|---|
+| Alternating | 0.7919 | **0.5962** | GRU |
+| Biased | **2.0134** | 2.0266 | Ensemble |
+| Mixed | 1.9837 | **1.8011** | GRU |
+| Random | **2.3203** | 2.3766 | Ensemble |
+| Reactive | 1.1684 | **1.1549** | GRU |
+| Repetitive | 0.9824 | **0.9405** | GRU |
+| Switching | 1.0269 | **0.7803** | GRU |
+| Switching Late | 1.2920 | **1.0763** | GRU |
+
+Across the eight opponent families, the frozen GRU achieves approximately **7.1% lower equally weighted mean log loss** than the existing ensemble.
+
+It outperforms the ensemble on six of the eight opponent families.
+
+### 5.7 Held-Out Opponent-Family Generalisation
+
+A separate experiment investigates whether the GRU can generalise to opponent families not encountered during training.
+
+Switching and Switching Late are excluded from training and hyperparameter selection.
+
+Five candidate configurations are evaluated on the remaining six opponent families. The selected configuration is then evaluated on separate held-out test trajectories.
+
+The selected configuration is:
+
+**ctx_s24_h64_l2**
+
+Its six-family validation loss is 1.585051.
+
+The held-out results are:
+
+| Predictor | Switching Log Loss | Switching Late Log Loss |
+|---|---:|---:|
+| Existing Ensemble | **1.0269** | **1.2920** |
+| Frequency | 1.5358 | 1.8248 |
+| GRU Frozen | 2.2169 | 2.1888 |
+| GRU Online | 1.4812 | 1.6364 |
+| Markov-1 | 1.0497 | 1.4623 |
+| Markov-2 | 1.1024 | 1.5561 |
+| Recency | 1.4267 | 1.5189 |
+| Uniform | 2.3026 | 2.3026 |
+
+**Key findings**
+
+1. The frozen GRU struggles to generalise to the two held-out behavioural families.
+2. Online updates substantially improve GRU performance on both held-out families.
+3. The existing statistical ensemble achieves the best held-out log loss.
+4. Markov-1 remains competitive, particularly against Switching.
+5. Greater model complexity does not guarantee better generalisation.
+
+This is an important finding: the neural model performs well on familiar behavioural families, but can struggle when the underlying opponent behaviour differs from the training distribution.
+
+It motivates retaining statistical predictors alongside neural models.
+
+### 5.8 Phase 2 Visualisations
+
+**Training and Validation Curve**
+
+![Phase 2 Training Validation](outputs/plots/phase2_training_validation_curve.png)
+
+**Log Loss Comparison**
+
+![Phase 2 Log Loss](outputs/plots/phase2_log_loss_comparison.png)
+
+**Performance by Opponent**
+
+![Phase 2 Performance](outputs/plots/phase2_performance_by_opponent.png)
+
+**Switching Adaptation**
+
+![Phase 2 Switching Adaptation](outputs/plots/phase2_switching_adaptation.png)
+
+---
+
+# 6. Phase 3 — Calibration and Adaptive Learning
+
+Phase 3 extends the prediction pipeline with three components:
+
+1. Probability calibration using temperature scaling.
+2. An adaptive meta-ensemble that dynamically combines multiple experts.
+3. Page-Hinkley change-point detection to monitor shifts in predictive loss.
+
+The experiments use strict prequential evaluation across ten unseen test seeds.
+
+| Parameter | Value |
+|---|---:|
+| Test seeds | 52–61 |
+| Opponent families | 8 |
+| Observations per trajectory | 300 |
+| Total test observations | 24,000 |
+| Calibration and tuning seeds | 26–29 |
+
+### 6.1 Temperature Scaling
+
+Implemented in `src/adaptation/calibration.py`.
+
+A model can produce a good ranking of possible moves while still being overconfident or underconfident.
+
+Temperature scaling adjusts the confidence of the probability distribution using a learned temperature parameter.
+
+Given model logits \(z_i\), temperature scaling produces:
+
+$$
+p_i =
+\frac{\exp(z_i/T)}
+{\sum_{j=1}^{10}\exp(z_j/T)}
+$$
+
+where:
+
+- \(z_i\) is the logit for class \(i\).
+- \(T\) is the fitted temperature.
+- \(T>1\) generally softens predictions.
+- \(T<1\) generally sharpens predictions.
+
+The temperature is fitted on separate validation data by minimising multiclass negative log likelihood.
+
+The implementation uses a search in log-temperature space.
+
+This is a post-hoc calibration method: it adjusts probabilities without retraining the underlying prediction model.
+
+#### Calibration Results
+
+| Predictor | Log Loss Before | Log Loss After | Top-label ECE Before | Top-label ECE After |
+|---|---:|---:|---:|---:|
+| Existing Ensemble | 1.4474 | 1.4444 | 0.0416 | 0.0247 |
+| Frozen GRU | 1.3441 | **1.3430** | 0.0312 | 0.0251 |
+| Online GRU | 1.4257 | **1.3514** | 0.0954 | **0.0381** |
+| Adaptive Ensemble | 1.3531 | 1.3531 | 0.0259 | 0.0254 |
+
+Temperature scaling improves log loss and top-label calibration across all evaluated model families.
+
+The largest improvement occurs for the online GRU:
+
+- Log loss: 1.4257 → 1.3514.
+- Top-label ECE: 0.0954 → 0.0381.
+
+The adaptive ensemble is already naturally well-calibrated, with a fitted temperature close to 1.
+
+### 6.2 Adaptive Meta-Ensemble
+
+Implemented in `src/models/ensemble.py`.
+
+The adaptive ensemble combines six experts:
+
+- Frequency.
+- Recency.
+- Markov-1.
+- Markov-2.
+- Frozen GRU.
+- Online GRU.
+
+Each expert contributes a probability distribution.
+
+The ensemble combines them using dynamically updated weights.
+
+The combined prediction is:
+
+$$
+P(k)=\sum_{i=1}^{M}w_iP_i(k)
+$$
+
+where:
+
+- $P_i(k)$ is expert $i$'s probability for move $k$.
+- $w_i$ is its current ensemble weight.
+- $M$ is the number of experts.
+- The weights sum to one.
+
+The weight update uses discounted exponential weights:
+
+$$
+w_i'\propto w_i\exp(-\eta L_i)
+$$
+
+where:
+
+- $L_i$ is the expert's predictive loss.
+- $\eta$ controls the update rate.
+
+The implementation uses:
+
+| Parameter | Value |
+|---|---:|
+| Learning rate, $\eta$ | 0.25 |
+| Discount factor, $\gamma$ | 0.95 |
+| Minimum expert weight | 0.01 |
+| Number of experts | 6 |
+
+The discount factor allows older performance information to gradually lose influence.
+
+This helps the ensemble adapt when an expert's predictive performance changes.
+
+### 6.3 Page-Hinkley Change-Point Detection
+
+Implemented in `src/adaptation/changepoint.py`.
+
+The Page-Hinkley detector monitors predictive loss to identify possible changes in opponent behaviour.
+
+It maintains a running mean and cumulative deviation statistic.
+
+A simplified representation is:
+
+$$
+U_t=U_{t-1}+(L_t-\bar L_t-\delta)
+$$
+
+$$
+PH_t=U_t-\min_{s\leq t}U_s
+$$
+
+A change is flagged when the statistic exceeds a chosen threshold after the minimum observation requirement.
+
+The implementation also supports:
+
+- Loss clipping.
+- Minimum observation requirements.
+- Resetting detector statistics after a detection.
+- Recording detection events.
+- Integration with the calibrated adaptive prediction pipeline.
+
+The selected conservative configuration uses:
+
+| Parameter | Value |
+|---|---:|
+| Delta | 0.25 |
+| Threshold | 12.0 |
+| Minimum instances | 20 |
+| Loss cap | 3.0 |
+
+The detector monitors uncalibrated ensemble log loss so that drift monitoring remains separate from the fitted temperature parameter.
+
+### 6.4 Page-Hinkley Tuning
+
+The tuning experiment evaluates combinations of:
+
+- Delta: 0.05, 0.15, 0.25 and 0.40.
+- Threshold: 5, 8, 12, 16 and 20.
+- Minimum instances: 20 and 35.
+- Loss cap: none or 3.0.
+
+The highest composite validation score was obtained by:
+
+| Parameter | Value |
+|---|---:|
+| Delta | 0.15 |
+| Threshold | 8.0 |
+| Minimum instances | 35 |
+| Loss cap | None |
+| Detection rate | 1.00 |
+| Stationary false alarms | 1.583 |
+| Mean delay | 83.88 |
+
+However, the selected production default is more conservative:
+
+| Parameter | Value |
+|---|---:|
+| Delta | 0.25 |
+| Threshold | 12.0 |
+| Minimum instances | 20 |
+| Loss cap | 3.0 |
+| Detection rate | 0.50 |
+| Stationary false alarms | 0.00 |
+| Mean delay | 4.75 on loss-spiking validation switches |
+
+The conservative configuration was chosen to reduce false alarms on stationary opponents, rather than maximise detection rate.
+
+### 6.5 Change-Point Test Comparison
+
+The detector configurations are compared on unseen test seeds.
+
+| Configuration | Overall Log Loss | Detection Recall | Mean Delay | Stationary False Alarms / 300 |
+|---|---:|---:|---:|---:|
+| No detector | **1.3531** | 0.00 | N/A | 0.00 |
+| Older sensitive detector | 1.3630 | 1.00 | 16.5 | 7.917 |
+| Tuned best-score detector | 1.3557 | 0.90 | 76.9 | 1.650 |
+| Conservative detector | 1.3535 | 0.50 | 10.1 | **0.100** |
+
+**Important experimental finding**
+
+The discounted adaptive ensemble already adapts through its online expert weights.
+
+None of the tested Page-Hinkley configurations improves overall log loss over the adaptive ensemble without a detector.
+
+The conservative configuration is retained as a low-noise monitoring option, not as a demonstrated predictive improvement.
+
+### 6.6 Final Phase 3 Ablation Study
+
+The final ablation compares six configurations.
+
+| Configuration | Description | Overall Log Loss ↓ |
+|---|---|---:|
+| A | Statistical-only existing ensemble | 1.4474 |
+| B | Frozen GRU, uncalibrated | 1.3441 |
+| C | Frozen GRU + temperature scaling | **1.3430** |
+| D | Adaptive ensemble, uncalibrated | 1.3531 |
+| E | Adaptive ensemble + temperature scaling | 1.3531 |
+| F | Full Phase 3 pipeline: adaptive + calibration + Page-Hinkley | 1.3535 |
+
+The calibrated frozen GRU achieves the best overall log loss in this experiment.
+
+The adaptive ensemble remains competitive and combines multiple experts, but does not outperform the best individual GRU configuration on this test benchmark.
+
+The full Phase 3 pipeline also does not improve overall log loss over the adaptive ensemble without change-point detection.
+
+This is an important distinction: the additional components are evaluated honestly, including cases where added complexity does not improve the headline metric.
+
+### 6.7 Phase 3 Visualisations
+
+**Calibration Comparison**
+
+![Phase 3 Calibration](outputs/plots/phase3_calibration_comparison.png)
+
+**Reliability Comparison**
+
+![Phase 3 Reliability](outputs/plots/phase3_reliability_comparison.png)
+
+**Adaptive Ensemble Weights**
+
+![Phase 3 Adaptive Weights](outputs/plots/phase3_adaptive_weights.png)
+
+**Switching Adaptation**
+
+![Phase 3 Switching Adaptation](outputs/plots/phase3_switching_adaptation.png)
+
+**Final Ablation**
+
+![Phase 3 Ablation](outputs/plots/phase3_ablation_comparison.png)
+
+### 6.8 Detailed Phase 3 Report
+
+The detailed experimental report is available at:
+
+[`outputs/results/phase3_report.md`](outputs/results/phase3_report.md)
+
+It contains the calibration results, Page-Hinkley tuning details, head-to-head detector comparison, ablation results and experiment artifacts.
+
+---
+
+# 7. Evaluation Methodology
 
 A central design principle is that a model must never use information that would not have been available at prediction time.
 
-### Prequential Evaluation
+### 7.1 Prequential Evaluation
 
 The project follows a strict **predict-before-update** protocol.
 
@@ -291,32 +825,19 @@ The prediction must be generated before observing the current opponent move.
 
 This prevents the model from using the answer to predict itself.
 
-### Training, Validation and Testing
+### 7.2 Training, Validation and Testing
 
-The primary GRU experiment separates training, validation and testing.
+The experiments separate training, validation and testing.
 
 - Training data is used to learn model parameters.
-- Validation data is used for hyperparameter selection and early stopping.
+- Validation data is used for hyperparameter selection, early stopping and calibration.
 - Test data is reserved for final performance evaluation.
 
-The final test seeds are not used for model selection.
+Test seeds are not used for model selection.
 
-### Held-Out Opponent-Family Evaluation
+The Phase 2 held-out experiment additionally excludes entire opponent families from training and hyperparameter selection.
 
-A separate experiment investigates generalisation to opponent families not encountered during training.
-
-The experiment holds out:
-
-- Switching.
-- Switching Late.
-
-Both families are excluded from training and hyperparameter selection.
-
-Five candidate GRU configurations are evaluated using validation data from the remaining six opponent families. The selected model is then evaluated on the held-out families using separate test trajectories.
-
-This provides a more demanding test than evaluating on unseen seeds from familiar opponent families.
-
-### Evaluation Metrics
+### 7.3 Evaluation Metrics
 
 | Metric | What It Measures | Preferred Direction |
 |---|---|---|
@@ -326,226 +847,142 @@ This provides a more demanding test than evaluating on unseen seeds from familia
 | Top-label ECE | Calibration between confidence and empirical accuracy. | Lower |
 | Classwise ECE | Calibration quality evaluated separately for each move class. | Lower |
 
-**Why log loss matters**
+**Log Loss**
 
-Suppose two models make the same incorrect prediction.
+$$
+LL=-\frac{1}{N}
+\sum_{t=1}^{N}\log p_t(y_t)
+$$
 
-- Model A assigns the actual move probability 0.30.
-- Model B assigns the actual move probability 0.01.
+**Multiclass Brier Score**
 
-Model B should be penalised more heavily because it was much more confident in its incorrect prediction.
+$$
+BS=\frac{1}{N}
+\sum_{t=1}^{N}
+\sum_{k=1}^{10}
+(p_{t,k}-y_{t,k})^2
+$$
 
-This is why probability-based evaluation is central to this project.
+where $y_{t,k}$ is 1 if the actual move is class $k$, and 0 otherwise.
 
----
+**Expected Calibration Error**
 
-## 6. Experimental Results
+ECE compares predicted confidence with empirical accuracy across confidence bins.
 
-### Phase 1 — Statistical Baselines
-
-Phase 1 establishes the benchmark for statistical opponent modelling.
-
-The experiments demonstrate that different models perform differently depending on the opponent's behaviour.
-
-Key observations:
-
-- Markov models capture sequential patterns that simple frequency models cannot.
-- Recency-based approaches give greater importance to recent behaviour.
-- The existing ensemble provides a strong statistical comparison baseline.
-- Random behaviour remains difficult to predict.
-- No single simple predictor is best across every opponent family.
-
-The complete numerical results are available in:
-
-- `outputs/results/phase1_summary_by_opponent.csv`
-- `outputs/results/phase1_calibration_by_opponent.csv`
-
-### Phase 2 — Primary GRU Benchmark
-
-The frozen GRU is compared against the existing statistical ensemble across eight opponent families.
-
-**Mean prequential log loss — lower is better.**
-
-| Opponent | Existing Ensemble | Frozen GRU | Better Model |
-|---|---:|---:|---|
-| Alternating | 0.792 | **0.596** | GRU |
-| Biased | **2.013** | 2.027 | Ensemble |
-| Mixed | 1.984 | **1.801** | GRU |
-| Random | **2.320** | 2.377 | Ensemble |
-| Reactive | 1.168 | **1.155** | GRU |
-| Repetitive | 0.982 | **0.941** | GRU |
-| Switching | 1.027 | **0.780** | GRU |
-| Switching Late | 1.292 | **1.076** | GRU |
-
-Across the eight opponent families, the frozen GRU achieves approximately **7.1% lower equally weighted mean log loss** than the existing ensemble.
-
-It outperforms the ensemble on six of the eight opponent families.
-
-#### Key Findings
-
-**1. The GRU learns useful sequential patterns.**
-
-The largest improvements occur against alternating and mixed opponents, suggesting that the model benefits from learning patterns across sequences rather than relying only on simple historical frequencies.
-
-**2. The GRU performs well against changing behaviour in the primary benchmark.**
-
-Both switching families show substantial improvements over the statistical ensemble.
-
-**3. More complex models are not automatically better.**
-
-The ensemble remains competitive against biased opponents, while uniform prediction outperforms the GRU against random opponents.
-
-This is an important result: a model should not force patterns onto behaviour that is genuinely random.
-
-**4. Online learning is not automatically beneficial.**
-
-The frozen GRU achieves a lower equally weighted mean log loss than the online GRU in the primary benchmark.
-
-This motivates further investigation into learning rates, update frequency and stability during online adaptation.
-
-### Phase 2 — Held-Out Opponent-Family Generalisation
-
-To investigate whether the GRU can generalise beyond behavioural patterns encountered during training, a separate experiment excludes Switching and Switching Late from both training and hyperparameter selection.
-
-Five candidate configurations are evaluated:
-
-| Configuration | Sequence Length | Hidden Dimension | Layers | Context |
-|---|---:|---:|---:|---|
-| ctx_s8_h32_l1 | 8 | 32 | 1 | Yes |
-| ctx_s16_h32_l1 | 16 | 32 | 1 | Yes |
-| ctx_s16_h64_l1 | 16 | 64 | 1 | Yes |
-| ctx_s24_h64_l2 | 24 | 64 | 2 | Yes |
-| noctx_s16_h32_l1 | 16 | 32 | 1 | No |
-
-The selected configuration is:
-
-**ctx_s24_h64_l2**
-
-- Sequence length: 24
-- Embedding dimension: 24
-- Hidden dimension: 64
-- GRU layers: 2
-- Context: Enabled
-- Parameters: 49,036
-- Best epoch: 5
-- Six-family validation log loss: 1.585051
-
-#### Held-Out Test Results
-
-Mean log loss; lower is better.
-
-| Predictor | Switching | Switching Late |
-|---|---:|---:|
-| Existing Ensemble | **1.0269** | **1.2920** |
-| Frequency | 1.5358 | 1.8248 |
-| GRU Frozen | 2.2169 | 2.1888 |
-| GRU Online | 1.4812 | 1.6364 |
-| Markov-1 | 1.0497 | 1.4623 |
-| Markov-2 | 1.1024 | 1.5561 |
-| Recency | 1.4267 | 1.5189 |
-| Uniform | 2.3026 | 2.3026 |
-
-#### Key Findings
-
-**1. Frozen GRU struggles with unseen behavioural regimes.**
-
-The frozen model performs poorly on both held-out families. Its predictions do not transfer reliably from the six training families to these unfamiliar behavioural patterns.
-
-**2. Online learning improves adaptation.**
-
-Online updates substantially improve the GRU's log loss:
-
-- Switching: 2.2169 → 1.4812
-- Switching Late: 2.1888 → 1.6364
-
-New observations help the model adapt to unfamiliar opponents.
-
-**3. Statistical models generalise better in this experiment.**
-
-The existing ensemble achieves the best average held-out log loss, followed by Markov-1.
-
-**4. Model complexity does not guarantee generalisation.**
-
-The results demonstrate that a neural model can perform well on familiar behavioural families while struggling under distribution shift.
-
-This is one of the most important findings of Phase 2: retaining statistical predictors alongside neural models can be valuable when encountering unfamiliar opponents.
-
-The numerical outputs are available in:
-
-- `outputs/results/phase2_heldout_hyperparameter_search.csv`
-- `outputs/results/phase2_heldout_opponent_generalization.csv`
+A well-calibrated model should be confident approximately as often as it is correct.
 
 ---
 
-## 7. Visual Results
+# 8. Technology Stack
 
-The project generates plots to make model behaviour and experimental outcomes easier to interpret.
+| Technology | Purpose |
+|---|---|
+| Python | Core implementation. |
+| PyTorch | GRU architecture, neural training and inference. |
+| NumPy | Numerical computation. |
+| Matplotlib | Experimental visualisation. |
+| pytest | Unit and integration testing. |
+| Git and GitHub | Version control and project management. |
 
-All figures are stored in `outputs/plots/`.
+### Main Machine Learning Concepts
 
-### Phase 1 — Statistical Modelling
-
-**Predictive Performance**
-
-![Phase 1 Log Loss Comparison](outputs/plots/phase1_log_loss_comparison.png)
-
-Comparison of statistical predictors using log loss.
-
-**Brier Score Comparison**
-
-![Phase 1 Brier Score Comparison](outputs/plots/phase1_brier_comparison.png)
-
-Compares the statistical predictors using multiclass Brier score. Lower values indicate better probabilistic predictions.
-
-**Opponent-Specific Performance**
-
-![Phase 1 Performance Heatmap](outputs/plots/phase1_performance_by_opponent.png)
-
-Shows how different statistical approaches perform across the eight opponent families.
-
-**Learning Curves**
-
-![Phase 1 Learning Curves](outputs/plots/phase1_learning_curves.png)
-
-Illustrates how prediction performance changes as more observations become available.
-
-**Probability Calibration**
-
-![Phase 1 Reliability Diagram](outputs/plots/phase1_reliability_diagram.png)
-
-Compares predicted confidence against empirical accuracy.
-
-### Phase 2 — Neural Sequence Modelling
-
-**Training and Validation**
-
-![Phase 2 Training Validation Curve](outputs/plots/phase2_training_validation_curve.png)
-
-Shows training and validation loss across epochs, illustrating the model's learning behaviour and the importance of early stopping.
-
-**Overall Performance**
-
-![Phase 2 Log Loss Comparison](outputs/plots/phase2_log_loss_comparison.png)
-
-Compares the GRU against statistical baselines. Error bars represent standard deviation across experimental runs, not confidence intervals.
-
-**Performance by Opponent**
-
-![Phase 2 Performance Heatmap](outputs/plots/phase2_performance_by_opponent.png)
-
-Highlights where the neural model performs well and where simpler predictors remain competitive.
-
-**Switching Adaptation**
-
-![Phase 2 Switching Adaptation](outputs/plots/phase2_switching_adaptation.png)
-
-Examines prediction behaviour around changes in opponent strategy.
-
-The corresponding CSV files in `outputs/results/` contain the numerical results behind these figures.
+- Probability distributions.
+- Bayesian-style smoothing.
+- Exponential decay.
+- Markov chains.
+- Recurrent neural networks.
+- GRU gates and hidden states.
+- Cross-entropy loss.
+- Softmax.
+- Train/validation/test splitting.
+- Early stopping.
+- Hyperparameter tuning.
+- Calibration and temperature scaling.
+- Exponential-weights online learning.
+- Page-Hinkley change-point detection.
+- Prequential evaluation.
+- Generalisation and distribution shift.
 
 ---
 
-## 8. Installation and Setup
+# 9. Repository Structure
+
+The project contains the following implementation and experiment files.
+
+```text
+hand-cricket-predictor/
+│
+├── Hand-Cricket Opponent Modeling Agent.pdf
+├── hand_cricket_engine.py
+├── interactive_hand_cricket.py
+├── requirements.txt
+├── pyproject.toml
+├── README.md
+│
+├── experiments/
+│   ├── predictor_comparison.py
+│   ├── gru_experiments.py
+│   ├── phase3_baseline.py
+│   ├── calibration_experiments.py
+│   ├── tune_changepoint.py
+│   ├── compare_changepoint_configs.py
+│   ├── final_ablation.py
+│   └── hmm_experiments.py
+│
+├── src/
+│   ├── models/
+│   │   ├── statistical.py
+│   │   ├── gru_model.py
+│   │   ├── ensemble.py
+│   │   └── hmm_model.py
+│   │
+│   ├── adaptation/
+│   │   ├── calibration.py
+│   │   └── changepoint.py
+│   │
+│   ├── simulation/
+│   │   ├── opponents.py
+│   │   └── simulator.py
+│   │
+│   ├── evaluation/
+│   │   ├── evaluator.py
+│   │   └── metrics.py
+│   │
+│   ├── explainability/
+│   │   └── explanations.py
+│   │
+│   └── game/
+│       ├── strategy.py
+│       └── gui.py
+│
+├── tests/
+│   ├── test_models.py
+│   ├── test_simulator.py
+│   ├── test_gru.py
+│   ├── test_calibration.py
+│   ├── test_temperature_scaling.py
+│   ├── test_ensemble.py
+│   ├── test_changepoint_and_pipeline.py
+│   └── test_integration.py
+│
+└── outputs/
+    ├── plots/
+    │   ├── phase1_*.png
+    │   ├── phase2_*.png
+    │   └── phase3_*.png
+    │
+    └── results/
+        ├── phase1_*.csv
+        ├── phase2_*.csv
+        ├── phase3_*.csv
+        └── phase3_report.md
+```
+
+**Implementation status note:** The statistical, GRU, ensemble, calibration, change-point, simulation and evaluation modules contain the implemented work described above. The HMM, explainability and game GUI modules currently exist as placeholders and should not be considered completed features.
+
+---
+
+# 10. Installation and Setup
 
 ### Requirements
 
@@ -554,11 +991,11 @@ The corresponding CSV files in `outputs/results/` contain the numerical results 
 - pip.
 - PyTorch-compatible environment.
 
-### Clone the Repository
+### Clone the Official Repository
 
-```bash
-git clone https://github.com/EvilGenius12/hand-cricket-agent.git
-cd hand-cricket-agent
+```powershell
+git clone https://github.com/EvilGenius1210/hand-cricket-predictor.git
+cd hand-cricket-predictor
 ```
 
 ### Create a Virtual Environment
@@ -579,16 +1016,16 @@ pip install -r requirements.txt
 
 The project uses:
 
-- PyTorch — neural network implementation and training.
-- NumPy — numerical operations.
-- Matplotlib — experiment visualisation.
-- pytest — automated testing.
+- NumPy.
+- Matplotlib.
+- pytest.
+- PyTorch.
 
-The current dependency configuration uses the PyTorch CPU package index. For CUDA or other hardware-specific installations, consult the [official PyTorch installation guide](https://pytorch.org/get-started/locally/).
+The dependency configuration uses the PyTorch CPU package index. For CUDA or other hardware-specific installations, consult the [official PyTorch installation guide](https://pytorch.org/get-started/locally/).
 
 ---
 
-## 9. Running Experiments
+# 11. Running Experiments
 
 Run commands from the repository root with the virtual environment activated.
 
@@ -598,16 +1035,46 @@ Run commands from the repository root with the virtual environment activated.
 python -m experiments.predictor_comparison
 ```
 
-### Phase 2 — Full GRU Experiments
+### Phase 2 — GRU Experiments
 
 ```powershell
 python -m experiments.gru_experiments
 ```
 
-### Phase 2 — Held-Out Opponent Experiment
+For the held-out opponent-family experiment:
 
 ```powershell
 python -m experiments.gru_experiments --heldout-only
+```
+
+### Phase 3 — Baseline
+
+```powershell
+python -m experiments.phase3_baseline
+```
+
+### Phase 3 — Calibration
+
+```powershell
+python -m experiments.calibration_experiments
+```
+
+### Phase 3 — Page-Hinkley Tuning
+
+```powershell
+python -m experiments.tune_changepoint
+```
+
+### Phase 3 — Change-Point Configuration Comparison
+
+```powershell
+python -m experiments.compare_changepoint_configs
+```
+
+### Phase 3 — Final Ablation
+
+```powershell
+python -m experiments.final_ablation
 ```
 
 ### Automated Tests
@@ -616,97 +1083,23 @@ python -m experiments.gru_experiments --heldout-only
 pytest -q
 ```
 
-Latest verified test result:
+The Phase 3 report records **48 passing tests** at the time of that experiment run.
 
-```text
-32 passed in 7.75s
-```
+Run the test command locally to verify the current checkout.
 
-### Output Locations
+### Output Directories
 
 | Directory | Contents |
 |---|---|
-| `outputs/results/` | CSV files containing experiment results. |
+| `outputs/results/` | CSV files containing experiment results and reports. |
 | `outputs/plots/` | Generated plots and visualisations. |
-| `outputs/models/` | Model checkpoints generated locally when experiments run. This directory is not currently tracked in Git. |
+| `outputs/models/` | Model checkpoints generated locally when experiments run. |
 
-The experiment code creates the checkpoint directory when needed. You should not expect a trained `.pt` checkpoint to be present immediately after cloning the repository.
+Trained checkpoints are generated by experiment runs and should not be expected to exist immediately after cloning the repository.
 
-## 10. Repository Structure
+---
 
-The tree below reflects the files and directories currently tracked in the repository. Some modules are placeholders for planned phases and are not implemented yet.
-
-```text
-hand-cricket-agent/
-│
-├── Hand-Cricket Opponent Modeling Agent.pdf
-├── hand_cricket_engine.py
-├── interactive_hand_cricket.py
-├── requirements.txt
-├── pyproject.toml
-├── .gitignore
-│
-├── src/
-│   ├── __init__.py
-│   ├── models/
-│   │   ├── __init__.py
-│   │   ├── statistical.py
-│   │   ├── gru_model.py
-│   │   ├── ensemble.py                 # planned
-│   │   └── hmm_model.py                # planned
-│   │
-│   ├── evaluation/
-│   │   ├── __init__.py
-│   │   ├── evaluator.py
-│   │   └── metrics.py
-│   │
-│   ├── simulation/
-│   │   ├── __init__.py
-│   │   ├── opponents.py
-│   │   └── simulator.py
-│   │
-│   ├── adaptation/
-│   │   ├── __init__.py
-│   │   ├── calibration.py              # planned
-│   │   └── changepoint.py              # planned
-│   │
-│   ├── explainability/
-│   │   ├── __init__.py
-│   │   └── explanations.py             # planned
-│   │
-│   └── game/
-│       ├── __init__.py
-│       ├── gui.py                      # planned
-│       └── strategy.py                 # planned
-│
-├── experiments/
-│   ├── .gitignore
-│   ├── predictor_comparison.py
-│   ├── gru_experiments.py
-│   ├── calibration_experiments.py      # planned
-│   ├── hmm_experiments.py              # planned
-│   └── final_ablation.py               # planned
-│
-├── tests/
-│   ├── test_models.py
-│   ├── test_simulator.py
-│   ├── test_gru.py
-│   ├── test_calibration.py
-│   └── test_integration.py
-│
-└── outputs/
-    ├── results/                        # generated CSV results
-    └── plots/                          # generated figures
-
-# Generated locally; not currently tracked:
-outputs/models/                         # trained model checkpoints
-```
-
-The `# planned` labels identify tracked placeholder files that are reserved for later development. They should not be interpreted as completed implementations.
-
-The `outputs/models/` directory is created locally by experiment runs when checkpoints are saved; it is not part of the current committed repository tree.
-
-## 11. Limitations and Future Work
+# 12. Limitations
 
 The current results are promising, but several limitations should be considered.
 
@@ -714,7 +1107,7 @@ The current results are promising, but several limitations should be considered.
 
 The experiments use simulated opponents rather than a large dataset of real human players.
 
-The results therefore demonstrate performance under controlled behavioural assumptions, not guaranteed performance against real people.
+The results demonstrate performance under controlled behavioural assumptions, not guaranteed performance against real people.
 
 ### Behavioural Complexity
 
@@ -732,7 +1125,13 @@ The held-out opponent experiment demonstrates this limitation.
 
 ### Calibration
 
-The project evaluates probability calibration, but dedicated calibration techniques remain part of future development.
+Temperature scaling improves probability reliability in the evaluated experiments, but calibration performance can vary across opponent families and data distributions.
+
+### Change-Point Detection
+
+The current Page-Hinkley experiments show a trade-off between detecting shifts and avoiding false alarms.
+
+The detector does not currently demonstrate an overall log-loss improvement over the adaptive ensemble without detection.
 
 ### Computational Cost
 
@@ -742,16 +1141,16 @@ These trade-offs are important when deciding whether a more complex model is act
 
 ---
 
-## 12. Development Roadmap
+# 13. Development Roadmap
 
 | Phase | Objective | Status |
 |---|---|---|
 | 1 | Statistical opponent modelling and benchmarking | Complete |
 | 2 | GRU-based sequence modelling and evaluation | Complete |
-| 3 | Probability calibration and adaptive ensemble learning | Planned |
-| 4 | HMMs and Bayesian Online Changepoint Detection | Planned |
+| 3 | Probability calibration, adaptive ensemble and change-point experiments | Implemented; experimental refinement ongoing |
+| 4 | HMM-based behavioural modelling | Planned |
 | 5 | Explainable opponent profiles and graphical interface | Planned |
-| 6 | Full integration, ablation studies and final evaluation | Planned |
+| 6 | Full integration, final evaluation and presentation | Planned |
 
 ### Completed Milestones
 
@@ -764,22 +1163,22 @@ These trade-offs are important when deciding whether a more complex model is act
 - [x] Integrate game-context features.
 - [x] Implement training, validation and checkpointing.
 - [x] Compare frozen and online GRU variants.
-- [x] Implement independent held-out opponent-family selection.
+- [x] Implement held-out opponent-family selection.
 - [x] Evaluate generalisation to unseen opponent families.
+- [x] Implement temperature scaling.
+- [x] Implement an adaptive ensemble.
+- [x] Implement Page-Hinkley change-point monitoring.
+- [x] Conduct calibration, tuning and ablation experiments.
 - [x] Generate benchmark CSVs and visualisations.
-- [x] Pass the automated test suite.
+- [x] Add unit and integration tests.
 
 ### Upcoming Milestones
 
-- [ ] Implement probability calibration.
-- [ ] Develop an adaptive ensemble.
 - [ ] Explore HMM-based behavioural modelling.
-- [ ] Implement Bayesian Online Changepoint Detection.
 - [ ] Develop explainable opponent profiles.
 - [ ] Integrate the complete system into an interactive game.
-- [ ] Conduct final ablation studies.
-
-**Target project completion: 23 December 2026.**
+- [ ] Conduct further robustness and generalisation experiments.
+- [ ] Complete final integration and presentation.
 
 ---
 
@@ -787,14 +1186,14 @@ These trade-offs are important when deciding whether a more complex model is act
 
 | Field | Details |
 |---|---|
-| Project | Hand Cricket Opponent Modelling Agent |
+| Project | Hand-Cricket Opponent Modelling Agent |
 | Domain | Machine Learning, Sequential Modelling, Game AI |
 | Language | Python |
 | Neural Network Framework | PyTorch |
 | Numerical Computing | NumPy |
 | Visualisation | Matplotlib |
 | Testing | pytest |
-| Repository | [EvilGenius12/hand-cricket-agent](https://github.com/EvilGenius12/hand-cricket-agent) |
+| Official Repository | [EvilGenius1210/hand-cricket-predictor](https://github.com/EvilGenius1210/hand-cricket-predictor) |
 
 ---
 

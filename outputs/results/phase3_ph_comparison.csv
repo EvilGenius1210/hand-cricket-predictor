@@ -1,0 +1,5 @@
+config,overall_log_loss,switching_log_loss,post_switch_40_log_loss,detection_recall,mean_delay_steps,mean_sw_pre_switch_fa,mean_stat_fa_per_300
+no_detector,1.353119,0.958930,1.215839,0.000,N/A,0.000,0.000
+ph_old_sensitive,1.362989,0.978394,1.236942,1.000,16.5,3.250,7.917
+ph_tuned_best_score,1.355656,0.963840,1.227464,0.900,76.9,0.600,1.650
+ph_conservative,1.353458,0.960262,1.223780,0.500,10.1,0.000,0.100
